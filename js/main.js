@@ -97,65 +97,56 @@
       'Please share the rate and availability.'
     );
   }
-  document.querySelectorAll('[data-order]').forEach(function (btn) {
-    btn.addEventListener('click', function () { orderProduct(btn.dataset.order); });
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-order]');
+    if (btn) orderProduct(btn.dataset.order);
   });
 
-  // Product detail modal
-  var PRODUCT_INFO = {
-    'kraft-paper': {
-      desc: 'Strong, tear-resistant kraft for corrugated boxes, cartons, wrapping and paper bags. Supplied in natural brown across multiple BF grades, in reels for corrugation or cut sheets.',
-      specs: [['GSM', '80 – 300'], ['BF', '16 – 35'], ['Colour', 'Natural brown'], ['Form', 'Reels & sheets']],
-      uses: ['Corrugated boxes', 'Cartons', 'Paper bags', 'Wrapping', 'Industrial packing']
-    },
-    'duplex-board': {
-      desc: 'Coated duplex board with a bright white printing surface — the standard choice for mono cartons and retail packaging. Available with grey back or white back.',
-      specs: [['GSM', '200 – 450'], ['Surface', 'Coated white'], ['Back', 'Grey / White'], ['Form', 'Sheets & reels']],
-      uses: ['Mono cartons', 'Retail packs', 'Pharma boxes', 'FMCG packaging', 'Display cards']
-    },
-    'maplitho-paper': {
-      desc: 'Uncoated maplitho with consistent whiteness and runnability for offset printing. Ideal for notebooks, books, letterheads and office stationery.',
-      specs: [['GSM', '54 – 120'], ['Finish', 'Uncoated'], ['Print', 'Offset'], ['Form', 'Reams & reels']],
-      uses: ['Books', 'Notebooks', 'Letterheads', 'Forms', 'Office stationery']
-    },
-    'art-paper': {
-      desc: 'Gloss and matt coated art paper and art board for sharp, vibrant colour reproduction — brochures, catalogues, magazines and posters.',
-      specs: [['GSM', '90 – 350'], ['Finish', 'Gloss / Matt'], ['Coating', 'Both sides'], ['Form', 'Sheets']],
-      uses: ['Brochures', 'Catalogues', 'Magazines', 'Posters', 'Covers']
-    },
-    'newsprint': {
-      desc: 'Economical, lightweight newsprint for newspapers, inserts, pamphlets and packing. Supplied in reels sized to your press.',
-      specs: [['GSM', '40 – 52'], ['Shade', 'Standard / Bright'], ['Finish', 'Uncoated'], ['Form', 'Reels & sheets']],
-      uses: ['Newspapers', 'Inserts', 'Pamphlets', 'Packing']
-    },
-    'paper-rolls-sheets': {
-      desc: 'Need a specific size? We supply reels in custom widths and cut sheets to exact dimensions in every grade — less waste and faster make-ready on your floor.',
-      specs: [['Size', 'Custom'], ['Grades', 'All'], ['Packing', 'Moisture-wrapped'], ['Order', 'Small & bulk']],
-      uses: ['Short runs', 'Custom formats', 'Top-up orders', 'Special jobs']
-    }
-  };
+  // Paper challenges tabs
+  var issueTabs = Array.prototype.slice.call(document.querySelectorAll('#issueTabs [role="tab"]'));
+  function showIssue(tab, focus) {
+    issueTabs.forEach(function (t) {
+      var active = t === tab;
+      t.classList.toggle('is-active', active);
+      t.setAttribute('aria-selected', String(active));
+      t.tabIndex = active ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).classList.toggle('is-active', active);
+    });
+    if (focus) tab.focus();
+  }
+  issueTabs.forEach(function (tab, i) {
+    tab.tabIndex = i === 0 ? 0 : -1;
+    tab.addEventListener('click', function () { showIssue(tab); });
+    tab.addEventListener('keydown', function (e) {
+      var step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      showIssue(issueTabs[(i + step + issueTabs.length) % issueTabs.length], true);
+    });
+  });
 
+  // Product detail modal (content is read from the card itself)
   var modal = document.getElementById('productModal');
   var modalName = '';
 
   function openProduct(card) {
-    var info = PRODUCT_INFO[card.id];
-    var img = card.querySelector('.product__img img');
-    modalName = card.querySelector('[data-order]').dataset.order;
-    document.getElementById('modalImg').src = img.src;
-    document.getElementById('modalImg').alt = img.alt;
-    document.getElementById('modalTag').textContent = card.querySelector('.tag').textContent;
-    document.getElementById('modalTitle').textContent = card.querySelector('h3').textContent;
-    document.getElementById('modalDesc').textContent = info.desc;
-    document.getElementById('modalSpecs').innerHTML = info.specs.map(function (s) {
-      return '<div><dt>' + s[0] + '</dt><dd>' + s[1].replace('&', '&amp;') + '</dd></div>';
-    }).join('');
-    document.getElementById('modalUses').innerHTML = info.uses.map(function (u) { return '<li>' + u + '</li>'; }).join('');
+    var media = card.querySelector('.product__img').cloneNode(true);
+    var tag = media.querySelector('.tag');
+    modalName = card.querySelector('.product__actions [data-order]').dataset.order;
+    document.getElementById('modalTag').textContent = tag.textContent;
+    tag.remove();
+    media.classList.add('modal__media');
+    media.id = 'modalMedia';
+    document.getElementById('modalMedia').replaceWith(media);
+    document.getElementById('modalTitle').innerHTML = card.querySelector('h3').innerHTML;
+    document.getElementById('modalDesc').textContent = card.querySelector('.product__body > p').textContent;
+    document.getElementById('modalVariants').innerHTML = card.querySelector('.variants__list').innerHTML;
+    document.getElementById('modalUses').innerHTML = card.querySelector('.uses').innerHTML;
     if (typeof modal.showModal === 'function') modal.showModal();
   }
 
   products.forEach(function (card) {
-    var orderBtn = card.querySelector('[data-order]');
+    var orderBtn = card.querySelector('.product__body > .btn[data-order]');
     var actions = document.createElement('div');
     actions.className = 'product__actions';
     var details = document.createElement('button');
@@ -187,12 +178,12 @@
       text: 'Uncoated maplitho writes and prints well, with consistent whiteness page after page.' },
     { job: 'Letterheads', paper: 'Maplitho', gsm: '80 – 100', extra: ['Finish', 'Uncoated'], img: 'maplitho-paper', anchor: 'maplitho-paper',
       text: 'A heavier maplitho gives letterheads and office stationery a quality feel.' },
-    { job: 'Brochures & catalogues', paper: 'Art Paper', gsm: '130 – 170', extra: ['Covers', '250 – 300 GSM'], img: 'art-paper', anchor: 'art-paper',
-      text: 'Coated art paper reproduces colour and images crisply. Pair it with art board for covers.' },
-    { job: 'Posters', paper: 'Art Paper', gsm: '130 – 170', extra: ['Finish', 'Gloss / Matt'], img: 'art-paper', anchor: 'art-paper',
+    { job: 'Brochures & catalogues', paper: 'Coated Paper & Board', gsm: '130 – 170', extra: ['Covers', '250 – 300 GSM'], img: 'art-paper', anchor: 'coated-paper-board',
+      text: 'Coated paper reproduces colour and images crisply. Pair it with coated board for covers.' },
+    { job: 'Posters', paper: 'Coated Paper & Board', gsm: '130 – 170', extra: ['Finish', 'Gloss / Matt'], img: 'art-paper', anchor: 'coated-paper-board',
       text: 'Gloss for bold colour and impact, matt for reduced glare and a premium look.' },
-    { job: 'Newspapers & inserts', paper: 'Newsprint', gsm: '40 – 52', extra: ['Shade', 'Standard / Bright'], img: 'newsprint', anchor: 'newsprint',
-      text: 'Economical, lightweight newsprint in reels sized to your press.' }
+    { job: 'Food wraps', paper: 'OGR Paper', gsm: '35 – 60', extra: ['Property', 'Grease resistant'], img: 'rolls-sheets', anchor: 'ogr-paper',
+      text: 'Oil and grease resistant paper keeps wraps and bakery packs clean and unstained.' }
   ];
 
   var jobsEl = document.getElementById('finderJobs');

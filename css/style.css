@@ -470,6 +470,96 @@ a.ccard:hover { border-color: var(--primary); transform: translateX(4px); }
 .btn--soft { background: var(--primary-soft); color: var(--primary-dark); }
 .btn--soft:hover { background: #d3e8da; }
 
+/* Product categories: variants & illustrated headers */
+.product h3 small { font: 500 .85rem var(--font-body); color: var(--muted); }
+.variants { display: grid; gap: 8px; }
+.variants__label { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.variants__list { display: flex; flex-wrap: wrap; gap: 6px; }
+.variant {
+  border: 1.5px solid var(--primary); background: var(--card); color: var(--primary);
+  font: 600 .82rem var(--font-body); padding: 6px 12px; border-radius: 8px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; transition: background .2s, color .2s;
+}
+.variant::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--wa); }
+.variant:hover { background: var(--primary); color: #fff; }
+
+.product__art { background: linear-gradient(135deg, var(--c1), var(--c2)); display: grid; place-items: center; }
+.product__art::after { display: none; }
+.stack {
+  position: relative; width: 46%; aspect-ratio: 1.45; border-radius: 6px;
+  background: var(--s1, #fff);
+  box-shadow: 12px 10px 0 var(--s2, #f3f1ea), 24px 20px 0 var(--s3, #fafaf7), 0 30px 40px -16px rgb(0 0 0 / .35);
+  display: grid; place-items: center; transform: translate(-12px, -10px) rotate(-4deg);
+  font: 800 clamp(.9rem, 2vw, 1.25rem) var(--font-head); letter-spacing: .12em; color: var(--t, #33403a);
+  transition: transform .4s;
+}
+.product:hover .stack { transform: rotate(0deg) scale(1.05); }
+
+/* Paper challenges */
+.issues { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: start; }
+.issues__tabs { display: flex; flex-direction: column; gap: 6px; position: sticky; top: calc(var(--header-h) + 16px); }
+.issues__tabs button {
+  text-align: left; border: 1.5px solid var(--line); background: var(--card); color: var(--ink);
+  padding: 12px 16px; border-radius: 12px; font: 600 .95rem var(--font-body); cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center; transition: all .2s;
+}
+.issues__tabs button::after { content: "→"; opacity: 0; transform: translateX(-6px); transition: all .2s; }
+.issues__tabs button:hover { border-color: var(--primary); }
+.issues__tabs button.is-active { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 8px 20px -10px rgb(10 109 55 / .7); }
+.issues__tabs button.is-active::after { opacity: 1; transform: none; }
+.issue { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: clamp(22px, 3vw, 36px); box-shadow: var(--shadow); }
+.js .issue:not(.is-active) { display: none; }
+.js .issue.is-active { animation: fadeUp .4s ease; }
+.issue + .issue { margin-top: 16px; }
+.js .issue + .issue { margin-top: 0; }
+.issue__head { padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px dashed var(--line); }
+.issue__head h3 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 800; }
+.issue__head p { margin-top: 6px; color: var(--muted); font-size: .92rem; }
+.issue__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+.issue__col { border-radius: 14px; padding: 18px; border-top: 4px solid; }
+.issue__col h4 { display: flex; align-items: center; gap: 8px; font-size: .95rem; margin-bottom: 12px; }
+.issue__col ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: .9rem; }
+.issue__col--problem { background: #fdf1ef; border-color: #d4553f; }
+.issue__col--problem h4 { color: #a8341f; }
+.issue__col--impact { background: #fdf6e7; border-color: #d99a1e; }
+.issue__col--impact h4 { color: #94640a; }
+.issue__col--solution { background: var(--primary-soft); border-color: var(--primary); }
+.issue__col--solution h4 { color: var(--primary-dark); }
+.issue__col--solution ul { list-style: none; padding: 0; }
+.issue__col--solution li { padding-left: 22px; position: relative; font-weight: 500; }
+.issue__col--solution li::before { content: "✓"; position: absolute; left: 0; color: var(--primary); font-weight: 800; }
+
+/* Authority & trust */
+.trust { background: radial-gradient(900px 420px at 10% 0%, #12603a 0%, transparent 60%), var(--dark); color: #fff; }
+.trust__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.trust__card { padding: 26px; border-radius: var(--radius); background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .1); transition: transform .25s, border-color .25s, background .25s; }
+.trust__card:hover { transform: translateY(-4px); border-color: #9fe0b8; background: rgb(255 255 255 / .08); }
+.trust__icon { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 14px; background: linear-gradient(135deg, var(--wa), var(--primary)); color: #fff; margin-bottom: 16px; }
+.trust__icon svg { width: 24px; height: 24px; }
+.trust__card h3 { font-size: 1.12rem; }
+.trust__card p { margin-top: 8px; color: rgb(255 255 255 / .72); font-size: .93rem; }
+.promise { margin-top: 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding: clamp(24px, 4vw, 40px); border-radius: 22px; background: #fff; color: var(--ink); }
+.promise h3 { font-size: 1.5rem; font-weight: 800; margin-bottom: 18px; }
+.promise ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.promise li { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; }
+.promise li svg { color: #fff; background: var(--primary); border-radius: 50%; padding: 3px; width: 22px; height: 22px; margin-top: 1px; }
+.promise__grades { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.promise__label { font: 600 .78rem var(--font-body); text-transform: uppercase; letter-spacing: .1em; color: var(--primary); }
+.promise__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.promise__chips span { background: var(--tint); border: 1px solid var(--line); padding: 6px 12px; border-radius: 999px; font-size: .85rem; font-weight: 500; }
+
+@media (max-width: 1080px) {
+  .issues { grid-template-columns: 1fr; }
+  .issues__tabs { position: static; flex-direction: row; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+  .issues__tabs button { flex-shrink: 0; }
+  .issues__tabs button::after { display: none; }
+  .trust__grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 760px) {
+  .issue__cols, .trust__grid, .promise { grid-template-columns: 1fr; }
+  .issue .btn { width: 100%; }
+}
+
 /* Paper finder */
 .finder { background: radial-gradient(1200px 500px at 80% 0%, #12603a 0%, transparent 60%), var(--dark); color: #fff; }
 .finder__jobs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 32px; }
@@ -600,7 +690,10 @@ a.ccard:hover { border-color: var(--primary); transform: translateX(4px); }
 .modal[open] { display: grid; grid-template-columns: 1fr 1.1fr; animation: pop .3s ease; }
 .modal::backdrop { background: rgb(7 26 16 / .6); backdrop-filter: blur(4px); }
 @keyframes pop { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
-.modal__img { width: 100%; height: 100%; object-fit: cover; min-height: 260px; }
+.modal__media { aspect-ratio: auto; height: 100%; min-height: 260px; cursor: default !important; }
+.modal__media img { width: 100%; height: 100%; object-fit: cover; }
+.modal__media .stack { width: 52%; }
+.modal__sub small { font: 400 .8rem var(--font-body); color: var(--muted); }
 .modal__body { padding: 32px; display: flex; flex-direction: column; gap: 14px; }
 .modal__body h2 { font-size: 1.8rem; font-weight: 800; }
 .modal__sub { font-size: .95rem; margin-top: 4px; }
@@ -637,7 +730,7 @@ a.ccard:hover { border-color: var(--primary); transform: translateX(4px); }
   .timeline, .glossary, .values { grid-template-columns: 1fr; }
   .sizes__grid { grid-template-columns: repeat(2, 1fr); }
   .modal[open] { grid-template-columns: 1fr; }
-  .modal__img { max-height: 220px; }
+  .modal__media { min-height: 200px; max-height: 220px; }
   .modal__body { padding: 24px; }
   .route { padding: 20px; }
   .route__node { width: 88px; }
